@@ -1,0 +1,386 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مدرسه هوشمند | پنل مدرسه</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="school-body">
+
+  <script src="auth.js"></script>
+  <script>
+    AuthDB.requireRole('admin');
+  </script>
+
+  <!-- ===== Header ===== -->
+  <header class="school-header">
+    <div class="school-header-inner">
+      <a href="index.html" class="school-brand">مدرسه هوشمند</a>
+
+      <nav class="school-nav">
+        <a href="index.html" class="school-nav-link">صفحه اصلی</a>
+        <a href="school.html" class="school-nav-link school-nav-link-active">پنل مدرسه</a>
+        <a href="student.html" class="school-nav-link">پنل دانش آموز</a>
+        <a href="parent.html" class="school-nav-link">پنل اولیا</a>
+      </nav>
+
+      <div class="school-profile">
+        <span class="school-profile-text">مدیر مدرسه</span>
+        <span id="todayDate"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== Main ===== -->
+  <main class="school-main">
+
+    <!-- 1. Welcome -->
+    <section class="school-welcome school-card">
+      <h1 class="school-welcome-title">سلام، مدیر 
+
+عزیز! خوش آمدید</h1>
+      <p class="school-welcome-text">
+        به پنل مدیریت مدرسه هوشمند خوش آمدید. در این پنل میتوانید دانشآموزان، معلمان،
+        کلاسها، نمرات، حضور و غیاب و اطلاعیههای مدرسه را مدیریت کنید و از وضعیت کلی
+        مدرسه در یک نگاه مطلع شوید.
+      </p>
+    </section>
+
+    <!-- 2. Stats -->
+    <section aria-labelledby="stats-title">
+      <h2 id="stats-title" class="school-section-title">آمار کلی</h2>
+      <div class="school-stats-grid">
+        <div class="school-card school-stat-card">
+          <div class="school-stat-icon">👥</div>
+          <div>
+            <p class="school-stat-label">تعداد کل دانشآموزان</p>
+            <p class="school-stat-value" id="statStudents">۰</p>
+          </div>
+        </div>
+        <div class="school-card school-stat-card">
+
+          <div class="school-stat-icon">🧑🏫</div>
+          <div>
+            <p class="school-stat-label">تعداد معلمان</p>
+            <p class="school-stat-value" id="statTeachers">۰</p>
+          </div>
+        </div>
+        <div class="school-card school-stat-card">
+          <div class="school-stat-icon">🏫</div>
+          <div>
+            <p class="school-stat-label">تعداد کلاسها</p>
+            <p class="school-stat-value" id="statClasses">۰</p>
+          </div>
+        </div>
+        <div class="school-card school-stat-card">
+          <div class="school-stat-icon">✅</div>
+          <div>
+            <p class="school-stat-label">درصد حضور</p>
+            <p class="school-stat-value">۹۴٪</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 3. Students: dynamic management -->
+    <section id="studentsSection" aria-labelledby="students-title">
+      <h2 id="students-title" class="school-section-title">مدیریت دانش‌آموزان</h2>
+      <div class="school-admin-grid">
+        <form id="studentForm" class="school-card school-admin-form">
+          <div class="school-admin-card-heading">
+            <div><span class="school-admin-eyebrow">پرونده آموزشی</span><h3 id="studentFormTitle">ثبت دانش‌آموز جدید</h3></div>
+            <span class="school-admin-icon">🎓</span>
+          </div>
+          <input type="hidden" id="studentId" />
+          <div class="school-admin-fields">
+            <label class="school-label">نام<input class="school-input" id="studentFirstName" name="firstName" required maxlength="60" placeholder="نام دانش‌آموز" /></label>
+            <label class="school-label">نام خانوادگی<input class="school-input" id="studentLastName" name="lastName" required maxlength="60" placeholder="نام خانوادگی" /></label>
+            <label class="school-label">کد ملی<input class="school-input" id="studentNationalId" name="nationalId" inputmode="numeric" maxlength="10" pattern="[0-9۰-۹]{10}" placeholder="۱۰ رقم" /></label>
+            <label class="school-label">شماره دانش‌آموزی<input class="school-input" id="studentCode" name="studentCode" maxlength="24" placeholder="مثلاً ۴۰۱۲۳۴۵۶" /></label>
+            <label class="school-label">پایه تحصیلی<select class="school-select school-input" id="studentGrade" name="grade" required><option value="">انتخاب پایه</option><option>هفتم</option><option>هشتم</option><option>نهم</option><option>دهم</option><option>یازدهم</option><option>دوازدهم</option></select></label>
+            <label class="school-label">کلاس<select class="school-select school-input" id="studentClassId" name="classId"><option value="">بدون کلاس</option></select></label>
+            <label class="school-label">وضعیت<select class="school-select school-input" id="studentStatus" name="status"><option value="فعال">فعال</option><option value="غیرفعال">غیرفعال</option></select></label>
+          </div>
+          <div class="school-admin-actions"><button class="school-btn" type="submit" id="studentSubmitBtn">ذخیره دانش‌آموز</button><button class="school-btn school-btn-light" type="button" data-action="reset-student">پاک‌کردن فرم</button></div>
+          <p class="school-admin-hint">معدل آخرین دانش‌آموز به‌صورت خودکار از نمرات ثبت‌شده محاسبه می‌شود.</p>
+        </form>
+        <div class="school-card school-admin-list-card">
+          <div class="school-admin-toolbar"><div><span class="school-admin-eyebrow">فهرست پرونده‌ها</span><h3>دانش‌آموزان مدرسه</h3></div><input class="school-input school-admin-search" id="studentSearch" type="search" placeholder="جستجو بر اساس نام، نام خانوادگی یا کد ملی" aria-label="جستجوی دانش‌آموز" /></div>
+          <div class="school-table-wrap"><table class="school-table"><thead><tr><th>نام و نام خانوادگی</th><th>کد دانش‌آموزی</th><th>پایه و کلاس</th><th>آخرین معدل</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="studentsTableBody"></tbody></table></div>
+          <div id="studentDetail" class="school-admin-detail" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Teachers: dynamic management -->
+    <section id="teachersSection" aria-labelledby="teachers-title">
+      <h2 id="teachers-title" class="school-section-title">مدیریت معلمان</h2>
+      <div class="school-admin-grid">
+        <form id="teacherForm" class="school-card school-admin-form">
+          <div class="school-admin-card-heading"><div><span class="school-admin-eyebrow">منابع انسانی</span><h3 id="teacherFormTitle">ثبت معلم جدید</h3></div><span class="school-admin-icon">🧑‍🏫</span></div>
+          <input type="hidden" id="teacherId" />
+          <div class="school-admin-fields">
+            <label class="school-label">نام<input class="school-input" id="teacherFirstName" required maxlength="60" placeholder="نام معلم" /></label>
+            <label class="school-label">نام خانوادگی<input class="school-input" id="teacherLastName" required maxlength="60" placeholder="نام خانوادگی" /></label>
+            <label class="school-label">کد پرسنلی<input class="school-input" id="teacherPersonnelCode" required maxlength="30" /></label>
+            <label class="school-label">شماره تماس<input class="school-input" id="teacherPhone" type="tel" maxlength="20" placeholder="شماره تماس" /></label>
+            <label class="school-label">درس<input class="school-input" id="teacherSubject" required maxlength="80" placeholder="مثلاً ریاضی" /></label>
+            <label class="school-label">کلاس‌های تدریسی<select class="school-select school-input" id="teacherClassIds" multiple size="3" aria-label="انتخاب کلاس‌های تدریسی"></select></label>
+            <label class="school-label">وضعیت<select class="school-select school-input" id="teacherStatus"><option>فعال</option><option>غیرفعال</option><option>مرخصی</option></select></label>
+          </div>
+          <div class="school-admin-actions"><button class="school-btn" type="submit" id="teacherSubmitBtn">ذخیره معلم</button><button class="school-btn school-btn-light" type="button" data-action="reset-teacher">پاک‌کردن فرم</button></div>
+        </form>
+        <div class="school-card school-admin-list-card">
+          <div class="school-admin-toolbar"><div><span class="school-admin-eyebrow">فهرست کارکنان</span><h3>معلمان مدرسه</h3></div><input class="school-input school-admin-search" id="teacherSearch" type="search" placeholder="جستجوی نام، درس یا کد پرسنلی" /></div>
+          <div class="school-table-wrap"><table class="school-table"><thead><tr><th>نام و نام خانوادگی</th><th>کد پرسنلی</th><th>شماره تماس</th><th>درس</th><th>کلاس‌ها</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="teachersTableBody"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Classes: dynamic management -->
+    <section id="classesSection" aria-labelledby="classes-title">
+      <h2 id="classes-title" class="school-section-title">مدیریت کلاس‌ها</h2>
+      <div class="school-card school-admin-form school-admin-form-wide">
+        <form id="classForm" class="school-admin-inline-form">
+          <label class="school-label">نام کلاس<input class="school-input" id="className" required maxlength="60" placeholder="مثلاً هفتم ج" /></label>
+          <label class="school-label">پایه تحصیلی<select class="school-select school-input" id="classGrade" required><option value="">انتخاب پایه</option><option>هفتم</option><option>هشتم</option><option>نهم</option><option>دهم</option><option>یازدهم</option><option>دوازدهم</option></select></label>
+          <button class="school-btn" type="submit">افزودن کلاس</button>
+        </form>
+        <form id="assignmentForm" class="school-admin-inline-form school-admin-assignment">
+          <label class="school-label">دانش‌آموز<select class="school-select school-input" id="assignmentStudentId" required><option value="">انتخاب دانش‌آموز</option></select></label>
+          <label class="school-label">کلاس مقصد<select class="school-select school-input" id="assignmentClassId" required><option value="">انتخاب کلاس</option></select></label>
+          <button class="school-btn school-btn-light" type="submit">اختصاص به کلاس</button>
+        </form>
+      </div>
+      <div class="school-admin-toolbar school-admin-toolbar-spaced"><span class="school-admin-eyebrow">کلاس‌های فعال</span><input class="school-input school-admin-search" id="classSearch" type="search" placeholder="جستجوی نام کلاس یا پایه" /></div>
+      <div id="classesGrid" class="school-classes-grid"></div>
+    </section>
+
+    <!-- 6. Grades: dynamic management -->
+    <section id="gradesSection" aria-labelledby="grades-title">
+      <h2 id="grades-title" class="school-section-title">مدیریت نمرات</h2>
+      <div class="school-admin-grid">
+        <form id="gradeForm" class="school-card school-admin-form">
+          <div class="school-admin-card-heading"><div><span class="school-admin-eyebrow">ارزشیابی تحصیلی</span><h3 id="gradeFormTitle">ثبت نمره جدید</h3></div><span class="school-admin-icon">📚</span></div>
+          <input type="hidden" id="gradeId" />
+          <div class="school-admin-fields">
+            <label class="school-label">دانش‌آموز<select class="school-select school-input" id="gradeStudentId" required><option value="">انتخاب دانش‌آموز</option></select></label>
+            <label class="school-label">نام درس<input class="school-input" id="gradeSubject" required maxlength="80" placeholder="مثلاً علوم" /></label>
+            <label class="school-label">نمره از ۲۰<input class="school-input" id="gradeScore" type="number" min="0" max="20" step="0.01" required placeholder="۰ تا ۲۰" /></label>
+            <label class="school-label">تاریخ ثبت<input class="school-input" id="gradeDate" type="date" /></label>
+          </div>
+          <div class="school-admin-actions"><button class="school-btn" type="submit" id="gradeSubmitBtn">ذخیره نمره</button><button class="school-btn school-btn-light" type="button" data-action="reset-grade">پاک‌کردن فرم</button></div>
+          <p class="school-admin-hint">با هر تغییر در نمرات، معدل دانش‌آموز در فهرست و کارنامه مجدداً محاسبه می‌شود.</p>
+        </form>
+        <div class="school-card school-admin-list-card">
+          <div class="school-admin-toolbar"><div><span class="school-admin-eyebrow">دفتر نمرات</span><h3>نمرات ثبت‌شده</h3></div><input class="school-input school-admin-search" id="gradeSearch" type="search" placeholder="جستجوی دانش‌آموز یا درس" /></div>
+          <div class="school-table-wrap"><table class="school-table"><thead><tr><th>دانش‌آموز</th><th>درس</th><th>نمره</th><th>کلاس</th><th>تاریخ</th><th>عملیات</th></tr></thead><tbody id="gradesTableBody"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6.1 Report cards -->
+    <section id="reportSection" aria-labelledby="report-title">
+      <h2 id="report-title" class="school-section-title">صدور کارنامه</h2>
+      <div class="school-card school-admin-form school-admin-form-wide">
+        <div class="school-admin-inline-form school-report-controls">
+          <label class="school-label">دانش‌آموز<select class="school-select school-input" id="reportStudentId"><option value="">انتخاب دانش‌آموز</option></select></label>
+          <label class="school-label">حد نصاب قبولی<input class="school-input" id="passThreshold" type="number" min="0" max="20" step="0.25" value="10" /></label>
+          <button class="school-btn" type="button" id="generateReportBtn">ساخت کارنامه</button>
+          <button class="school-btn school-btn-light" type="button" id="printReportBtn" disabled>چاپ کارنامه</button>
+        </div>
+      </div>
+      <div id="reportCard" class="school-card school-report-card" hidden></div>
+    </section>
+
+    <!-- 7. Attendance -->
+    <section aria-labelledby="attendance-title">
+
+      <h2 id="attendance-title" class="school-section-title">وضعیت حضور و غیاب</h2>
+      <div class="school-stats-grid">
+        <div class="school-card school-stat-card">
+          <div class="school-stat-icon">🟢</div>
+          <div>
+            <p class="school-stat-label">حاضرین</p>
+            <p class="school-stat-value">۴۵۷</p>
+          </div>
+        </div>
+        <div class="school-card school-stat-card">
+          <div class="school-stat-icon">🔴</div>
+          <div>
+            <p class="school-stat-label">غایبین</p>
+            <p class="school-stat-value">۱۹</p>
+          </div>
+        </div>
+        <div class="school-card school-stat-card">
+          <div class="school-stat-icon">🟡</div>
+
+<div>
+            <p class="school-stat-label">تأخیری</p>
+            <p class="school-stat-value">۱۰</p>
+          </div>
+
+        </div>
+        <div class="school-card school-stat-card">
+          <div class="school-stat-icon">📊</div>
+          <div>
+            <p class="school-stat-label">درصد حضور</p>
+            <p class="school-stat-value">۹۴٪</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="school-card school-chart-card">
+        <p class="school-chart-title">نمودار بصری حضور و غیاب</p>
+        <div class="school-chart-bar">
+          <div class="school-chart-segment school-chart-present" style="width: 94%;">حاضر ۹۴٪</div>
+        </div>
+        <div class="school-chart-bar">
+          <div class="school-chart-segment school-chart-absent" style="width: 4%;">غایب ۴٪</div>
+        </div>
+        <div class="school-chart-bar">
+          <div class="school-chart-segment school-
+
+chart-late" style="width: 2%;">تأخیری ۲٪</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Weekly Schedule -->
+    <section aria-labelledby="schedule-title">
+      <h2 id="schedule-title" class="school-section-title">برنامه هفتگی مدرسه</h2>
+      <div class="school-card school-table-wrap">
+        <table class="school-table">
+          <thead>
+            <tr>
+              <th>روز هفته</th>
+              <th>ساعت</th>
+              <th>درس</th>
+              <th>کلاس</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>شنبه</td><td>۸:۰۰ - ۹:۳۰</td><td>ریاضی</td><td>هفتم الف</td></tr>
+            <tr><td>شنبه</td><td>۱۰:۰۰ - ۱۱:۳۰</td><td>علوم</td><td>هفتم ب</td></tr>
+
+            <tr><td>یکشنبه</td><td>۸:۰۰ - ۹:۳۰</td><td>ادبیات</td><td>هشتم الف</td></tr>
+            <tr><td>یکشنبه</td><td>۱۰:۰۰ - ۱۱:۳۰</td><td>زبان انگلیسی</td><td>هشتم ب</td></tr>
+            <tr><td>دوشنبه</td><td>۸:۰۰ - ۹:۳۰</td><td>مطالعات اجتماعی</td><td>نهم الف</td></tr>
+            <tr><td>دوشنبه</td><td>۱۰:۰۰ - ۱۱:۳۰</td><td>ریاضی</td><td>نهم ب</td></tr>
+            <tr><td>سهشنبه</td><td>۸:۰۰ - ۹:۳۰</td><td>علوم</td><td>هفتم الف</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 9. Notices: dynamic management -->
+    <section id="noticesSection" aria-labelledby="announcements-title">
+      <h2 id="announcements-title" class="school-section-title">اطلاعیه‌های مدرسه</h2>
+      <div class="school-admin-grid">
+        <form id="noticeForm" class="school-card school-admin-form">
+          <div class="school-admin-card-heading"><div><span class="school-admin-eyebrow">ارتباطات مدرسه</span><h3 id="noticeFormTitle">ثبت اطلاعیه جدید</h3></div><span class="school-admin-icon">📢</span></div>
+          <input type="hidden" id="noticeId" />
+          <label class="school-label">عنوان اطلاعیه<input class="school-input" id="noticeTitle" required maxlength="120" /></label>
+          <label class="school-label">متن اطلاعیه<textarea class="school-input school-textarea" id="noticeText" rows="4" required maxlength="1200"></textarea></label>
+          <label class="school-label">تاریخ انتشار<input class="school-input" id="noticeDate" type="date" /></label>
+          <div class="school-admin-actions"><button class="school-btn" type="submit" id="noticeSubmitBtn">ثبت اطلاعیه</button><button class="school-btn school-btn-light" type="button" data-action="reset-notice">پاک‌کردن فرم</button></div>
+        </form>
+        <div class="school-admin-list-card"><div class="school-admin-toolbar"><div><span class="school-admin-eyebrow">تابلوی اعلانات</span><h3>اطلاعیه‌های منتشرشده</h3></div><input class="school-input school-admin-search" id="noticeSearch" type="search" placeholder="جستجوی عنوان یا متن" /></div><div id="noticesGrid" class="school-announcements-grid"></div></div>
+      </div>
+    </section>
+
+    <!-- 10. Finance and tuition -->
+    <section id="financeSection" aria-labelledby="finance-title">
+      <h2 id="finance-title" class="school-section-title">امور مالی و شهریه</h2>
+      <div class="school-admin-grid">
+        <form id="tuitionForm" class="school-card school-admin-form">
+          <div class="school-admin-card-heading"><div><span class="school-admin-eyebrow">تعریف شهریه</span><h3>ثبت شهریه کل دانش‌آموز</h3></div><span class="school-admin-icon">💳</span></div>
+          <label class="school-label">دانش‌آموز<select class="school-select school-input" id="tuitionStudentId" required><option value="">انتخاب دانش‌آموز</option></select></label>
+          <label class="school-label">مبلغ کل شهریه (تومان)<input class="school-input" id="tuitionTotal" type="number" min="0" step="1000" required placeholder="مثلاً ۱۵۰۰۰۰۰۰" /></label>
+          <button class="school-btn" type="submit">ذخیره شهریه</button>
+        </form>
+        <form id="paymentForm" class="school-card school-admin-form">
+          <div class="school-admin-card-heading"><div><span class="school-admin-eyebrow">ثبت تراکنش</span><h3 id="paymentFormTitle">ثبت پرداخت جدید</h3></div><span class="school-admin-icon">🧾</span></div>
+          <input type="hidden" id="paymentId" />
+          <label class="school-label">دانش‌آموز<select class="school-select school-input" id="paymentStudentId" required><option value="">انتخاب دانش‌آموز</option></select></label>
+          <label class="school-label">مبلغ پرداخت‌شده (تومان)<input class="school-input" id="paymentAmount" type="number" min="1" step="1000" required /></label>
+          <label class="school-label">تاریخ پرداخت<input class="school-input" id="paymentDate" type="date" required /></label>
+          <label class="school-label">توضیحات<input class="school-input" id="paymentNote" maxlength="180" placeholder="اختیاری" /></label>
+          <div class="school-admin-actions"><button class="school-btn" type="submit" id="paymentSubmitBtn">ثبت پرداخت</button><button class="school-btn school-btn-light" type="button" data-action="reset-payment">پاک‌کردن فرم</button></div>
+        </form>
+      </div>
+      <div class="school-card school-admin-list-card school-admin-spaced">
+        <div class="school-admin-toolbar"><div><span class="school-admin-eyebrow">مانده حساب</span><h3>وضعیت شهریه دانش‌آموزان</h3></div><input class="school-input school-admin-search" id="debtorSearch" type="search" placeholder="جستجوی دانش‌آموزان بدهکار" /></div>
+        <div class="school-table-wrap"><table class="school-table"><thead><tr><th>دانش‌آموز</th><th>شهریه کل</th><th>پرداخت‌شده</th><th>بدهی باقی‌مانده</th><th>وضعیت تسویه</th></tr></thead><tbody id="financeTableBody"></tbody></table></div>
+      </div>
+      <div class="school-card school-admin-list-card school-admin-spaced"><div class="school-admin-toolbar"><div><span class="school-admin-eyebrow">سوابق تراکنش</span><h3>پرداخت‌های ثبت‌شده</h3></div></div><div class="school-table-wrap"><table class="school-table"><thead><tr><th>دانش‌آموز</th><th>مبلغ</th><th>تاریخ</th><th>توضیحات</th><th>عملیات</th></tr></thead><tbody id="paymentsTableBody"></tbody></table></div></div>
+    </section>
+
+    <!-- 11. Messages -->
+    <section id="messagesSection" aria-labelledby="messages-title">
+      <h2 id="messages-title" class="school-section-title">مدیریت پیام‌ها</h2>
+      <div class="school-admin-grid">
+        <form id="teacherMessageForm" class="school-card school-admin-form">
+          <div class="school-admin-card-heading"><div><span class="school-admin-eyebrow">ارتباط داخلی</span><h3>ارسال پیام به معلم</h3></div><span class="school-admin-icon">✉️</span></div>
+          <label class="school-label">گیرنده<select class="school-select school-input" id="messageTeacherId" required><option value="">انتخاب معلم</option></select></label>
+          <label class="school-label">عنوان پیام<input class="school-input" id="teacherMessageTitle" required maxlength="120" /></label>
+          <label class="school-label">متن پیام<textarea class="school-input school-textarea" id="teacherMessageText" rows="4" required maxlength="2000"></textarea></label>
+          <button class="school-btn" type="submit">ارسال پیام</button>
+        </form>
+        <div class="school-card school-admin-list-card">
+          <div class="school-admin-toolbar"><div><span class="school-admin-eyebrow">صندوق ارتباطات</span><h3>پیام‌های دریافتی و ارسالی</h3></div><input class="school-input school-admin-search" id="messageSearch" type="search" placeholder="جستجوی فرستنده، گیرنده یا عنوان" /></div>
+          <div class="school-table-wrap"><table class="school-table"><thead><tr><th>فرستنده</th><th>گیرنده</th><th>عنوان</th><th>تاریخ</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="messagesTableBody"></tbody></table></div>
+        </div>
+      </div>
+      <div id="messageDetail" class="school-card school-message-detail" hidden></div>
+      <form id="replyForm" class="school-card school-admin-form school-admin-spaced" hidden>
+        <div class="school-admin-card-heading"><div><span class="school-admin-eyebrow">پاسخ‌گویی</span><h3 id="replyFormTitle">پاسخ به پیام</h3></div></div>
+        <input type="hidden" id="replyMessageId" />
+        <label class="school-label">متن پاسخ<textarea class="school-input school-textarea" id="replyText" rows="4" required maxlength="2000"></textarea></label>
+        <div class="school-admin-actions"><button class="school-btn" type="submit">ارسال پاسخ</button><button class="school-btn school-btn-light" type="button" data-action="cancel-reply">انصراف</button></div>
+      </form>
+    </section>
+
+    <!-- 10. Settings -->
+    <section aria-labelledby="settings-title">
+      <h2 id="settings-title" class="school-section-title">تنظیمات مدرسه</h2>
+
+<div class="school-card school-settings">
+        <div class="school-settings-grid">
+          <div>
+
+            <label class="school-label">نام مدرسه</label>
+            <input class="school-input" type="text" value="دبیرستان هوشمند نمونه" readonly />
+          </div>
+          <div>
+            <label class="school-label">سال تحصیلی</label>
+            <input class="school-input" type="text" value="۱۴۰۳ - ۱۴۰۴" readonly />
+          </div>
+          <div>
+            <label class="school-label">شماره تماس</label>
+            <input class="school-input" type="text" value="۰۲۱-۱۲۳۴۵۶۷۸" readonly />
+          </div>
+          <div>
+            <label class="school-label">آدرس</label>
+            <input class="school-input" type="text" value="تهران، خیابان نمونه، پلاک ۱۲" readonly />
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="school-footer">
+    <p>© مدرسه هوشمند — پنل مدیریت مدرسه | پروژه دانشگاهی</p>
+  </footer>
+
+  <script src="school.js"></script>
+</body>
+</html>

@@ -1,0 +1,340 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سامانه مدیریت مدرسه هوشمند</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'bg-main': '#F5E6D3',
+                        'card-bg': '#FFFAF3',
+                        'brown-dark': '#5A3825',
+                        'brown-light': '#C19A75',
+                        'brown-medium': '#8B5E3C',
+                    },
+                    fontFamily: {
+                        'vazir': ['Vazirmatn', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/
+
+vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+
+            background-color: #F5E6D3;
+            color: #5A3825;
+        }
+
+        .card-container {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(90, 56, 37, 0.05), 0 2px 4px -1px rgba(90, 56, 37, 0.03);
+        }
+
+
+        .card-container:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(90, 56, 37, 0.1), 0 10px 10px -5px rgba(90, 56, 37, 0.04);
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #F5E6D3; }
+
+        ::-webkit-scrollbar-thumb { background: #C19A75; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #8B5E3C; }
+
+        .login-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(90, 
+
+56, 37, 0.45);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            padding: 1rem;
+            animation: fadeIn 0.25s ease;
+        }
+        .login-modal.active { display: flex; }
+        @keyframes fadeIn {
+
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+        .login-card {
+            background: #FFFAF3;
+            border-radius: 1.5rem;
+            padding: 2rem;
+            width: 100%;
+            max-width: 420px;
+            border: 1px solid rgba(193, 154, 117, 0.3);
+            box-shadow: 0 25px 50px -12px rgba(90, 56, 37, 0.25);
+
+            animation: slideUp 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to   { transform: translateY(0); opacity: 1; }
+        }
+        .login-input {
+            width: 100%;
+            padding: 0.75rem 
+
+1rem;
+            background: #F5E6D3;
+            border: 1.5px solid rgba(193, 154, 117, 0.4);
+            border-radius: 0.75rem;
+            color: #5A3825;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .login-input:focus {
+            border-color: #8B5E3C;
+            box-shadow: 0 0 0 3px rgba(139, 94, 60, 0.15);
+        }
+        .login-input::placeholder { color: #C19A75; }
+        .role-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+        }
+
+        .role-option {
+            padding: 0.6rem 0.4rem;
+            border-radius: 0.75rem;
+            border: 1.5px solid rgba(193, 154, 117, 0.4);
+            background: #F5E6D3;
+            color: #8B5E3C;
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s;
+
+        }
+        .role-option:hover { background: #E8D3BB; }
+        .role-option.selected {
+            background: #5A3825;
+            color: #FFFAF3;
+            border-color: #5A3825;
+        }
+        .login-error {
+            background: #fdeaea;
+            color: #a12a2a;
+            border: 1px solid #f4c2c2;
+
+            padding: 0.6rem 0.9rem;
+            border-radius: 0.65rem;
+            font-size: 0.82rem;
+            display: none;
+            margin-bottom: 0.75rem;
+        }
+        .login-error.show { display: block; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-brown-medium selection:text-white font-vazir bg-bg-main">
+
+    <header class="mt-4 mx-4 md:mx-8 bg-card-bg rounded-2xl shadow-sm px-6 py-4 flex justify-between items-center border border-brown-light/20">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-brown-light/20 rounded-lg flex items-center justify-center text-brown-dark">
+                <i class="fa-solid fa-book-open text-xl"></i>
+            </div>
+            <div>
+                <h1 class="text-lg md:text-xl font-bold text-brown-dark leading-tight">مدرسه هوشمند</h1>
+                <p class="text-xs text-brown-medium mt-1">سامانه مدیریت و آموزش</p>
+            </div>
+        </div>
+
+        <div class="hidden md:flex items-center gap-2 text-brown-medium text-sm">
+            <i class="fa-regular fa-calendar-days text-brown-light"></i>
+            <span id="todayDate"></span>
+        </div>
+    </header>
+
+    <main class="flex-grow flex flex-col items-center justify-center px-4 py-10 w-full max-w-7xl mx-auto">
+
+        <section class="text-center mb-12 relative w-full">
+            <div class="absolute top-0 right-1/4 text-brown-light/40 hidden md:block">
+                <i class="fa-solid fa-graduation-cap text-4xl transform -rotate-12"></i>
+            </div>
+
+            <div class="absolute bottom-0 left-1/4 text-brown-light/40 hidden md:block">
+                <i class="fa-solid fa-book text-3xl transform rotate-12"></i>
+            </div>
+
+            <h2 class="text-2xl md:text-4xl font-extrabold text-brown-dark mb-4 tracking-tight">
+                به سامانه مدیریت مدرسه هوشمند خوش آمدید!
+
+            </h2>
+            <p class="text-brown-medium text-sm md:text-base md:text-lg">
+                لطفاً نقش خود را انتخاب کرده و وارد شوید
+            </p>
+
+            <div class="flex items-center justify-center mt-6">
+                <div class="w-16 h-px bg-brown-light/40"></div>
+                <div class="mx-4 text-brown-medium">
+
+                    <i class="fa-solid fa-graduation-cap text-xl"></i>
+                </div>
+                <div class="w-16 h-px bg-brown-light/40"></div>
+            </div>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 w-full max-w-5xl">
+
+            <div class="card-container bg-card-bg rounded-3xl p-6 flex flex-col items-center border border-brown-light/10 group">
+                <div class="w-full h-48 bg-bg-main/50 rounded-2xl mb-6 flex items-center justify-center relative overflow-hidden group-hover:bg-bg-main/80 transition-colors duration-300">
+                    <span class="text-brown-medium/40 text-sm"><img src="img/Screenshot_20261124_140020_Gallery.jpg" alt=""></span>
+                </div>
+                <h3 class="text-xl font-bold text-brown-dark mb-2">اولیا</h3>
+                <p class="text-sm text-center text-brown-medium mb-8 leading-relaxed flex-grow">
+                مشاهده وضعیت تحصیلی فرزند و دریافت اطلاعیه ها
+                </p>
+                <a href="#" data-role="parent" class="login-trigger w-full py-3 bg-brown-dark text-white rounded-xl font-medium transition-all duration-300 flex items-center justify-center gap-2 group-hover:shadow-lg">
+                    <span>ورود به پنل اولیا</span>
+                    <i class="fa-solid fa-chevron-left text-xs"></i>
+
+                </a>
+            </div>
+
+            <div class="card-container bg-card-bg rounded-3xl p-6 flex flex-col items-center border border-brown-light/10 group">
+                <div class="w-full h-48 bg-bg-main/50 rounded-2xl mb-6 flex items-center justify-center relative overflow-hidden group-hover:bg-bg-main/80 transition-colors duration-300">
+                    <span class="text-brown-medium/40 text-sm"><img src="img/Screenshot_20261124_140024_Gallery.jpg" alt=""></span>
+                </div>
+                <h3 class="text-xl font-bold text-brown-dark mb-2">دانش‌آموز</h3>
+                <p class="text-sm text-center text-brown-medium mb-8 leading-relaxed flex-grow">
+                    مشاهده نمرات، برنامه درسی و اطلاعیه‌های مدرسه
+                </p>
+                <a href="#" data-role="student" class="login-trigger w-full py-3 bg-brown-dark text-white rounded-xl font-medium hover:bg-brown-medium transition-all duration-300 flex items-center justify-center gap-2 group-hover:shadow-lg">
+
+                    <span>ورود به پنل دانش‌آموز</span>
+                    <i class="fa-solid fa-chevron-left text-xs"></i>
+                </a>
+            </div>
+
+            <div class="card-container bg-card-bg rounded-3xl p-6 flex flex-col items-center border border-brown-light/10 group">
+                <div class="w-full h-48 bg-bg-main/50 rounded-2xl mb-6 flex items-center justify-center relative overflow-hidden group-hover:bg-bg-main/80 transition-colors duration-300">
+                    <span class="text-brown-medium/40 text-sm"><img src="img/Screenshot_20261124_140027_Gallery.jpg" alt=""></span>
+                </div>
+                <h3 class="text-xl font-bold text-brown-dark mb-2">مدرسه</h3>
+                <p class="text-sm text-center text-brown-medium mb-8 leading-relaxed flex-grow">
+                    مدیریت اطلاعات مدرسه و دسترسی به بخش‌های مدیریتی
+                </p>
+                <a href="#" data-role="admin" class="login-trigger w-full py-3 bg-brown-dark text-white rounded-xl font-medium hover:bg-brown-medium transition-all duration-300 flex items-center justify-center gap-2 group-hover:shadow-lg">
+                    <span>ورود به پنل مدرسه</span>
+                    <i class="fa-solid fa-chevron-left text-xs"></i>
+                </a>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="w-full py-6 text-center border-t border-brown-light/20 mt-auto">
+        <div class="flex items-center justify-center gap-2 text-brown-medium">
+            <i class="fa-solid fa-book-open text-brown-light"></i>
+            <p class="text-sm font-medium">با هم برای آینده‌ای بهتر...</p>
+
+        </div>
+    </footer>
+<div id="loginModal" class="login-modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="login-card">
+        <div class="flex justify-between items-center mb-2">
+            <h3 id="loginTitle" class="text-xl font-bold text-brown-dark">ورود به سامانه</h3>
+            <button type="button" id="closeModal" class="text-brown-medium hover:text-brown-dark text-xl w-8 h-8 flex items-center justify-center rounded-lg hover:bg-bg-main transition" aria-label="بستن">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+
+        <p id="modalHint" class="text-xs text-brown-medium mb-6 leading-relaxed"></p>
+
+<p id="modalHint" class="text-xs text-brown-medium mb-4 leading-relaxed"></p>
+
+<div class="flex bg-bg-main rounded-xl p-1 mb-6" id="authTabs">
+    <button type="button" id="tabLogin" class="flex-1 py-2 text-sm font-bold rounded-lg transition-all bg-
+
+card-bg text-brown-dark shadow-sm">ورود</button>
+    <button type="button" id="tabRegister" class="flex-1 py-2 text-sm font-bold rounded-lg transition-all text-brown-medium hover:text-brown-dark">ثبت‌نام</button>
+</div>
+
+<form id="loginForm" novalidate>
+
+        <form id="loginForm" novalidate>
+
+            <div id="loginError" class="login-error"></div>
+
+            <div class="mb-4">
+                <label for="firstName" class="block text-sm font-medium text-brown-dark mb-1.5">نام</label>
+                <input type="text" id="firstName" class="login-input" placeholder="نام خود را وارد کنید" autocomplete="given-name" required>
+            </div>
+
+            <div class="mb-4">
+                <label for="lastName" class="block text-sm font-medium text-brown-dark mb-1.5">نام خانوادگی</label>
+                <input type="text" id="lastName" class="login-input" placeholder="نام خانوادگی خود را وارد کنید" autocomplete="family-name" required>
+            </div>
+
+<div class="mb-4">
+    <label for="password" class="block text-sm font-medium text-brown-dark mb-1.5">رمز عبور</label>
+    <input type="password" id="password" class="login-input" placeholder="رمز عبور" autocomplete="current-password" required>
+</div>
+
+
+<div id="extraFields" class="hidden">
+    <div id="fieldStudentNc" class="mb-4 hidden">
+        <label for="nationalCode" class="block text-sm font-medium text-brown-dark mb-1.5">کد ملی دانش‌آموز</label>
+        <input type="text" id="nationalCode" class="login-input" placeholder="مثلاً ۰۰۱۲۳۴۵۶۷۸" dir="ltr">
+    </div>
+
+    <div id="fieldParentChildNc" class="mb-4 hidden">
+        <label for="childNationalCode" class="block text-sm font-medium text-brown-dark mb-1.5">کد ملی فرزند شما</label>
+        <input type="text" id="childNationalCode" class="login-input" placeholder="کد ملی فرزندی که قبلاً ثبت‌نام کرده" dir="ltr">
+    </div>
+</div>
+
+
+<div class="mb-6">
+
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-brown-dark mb-1.5">نقش کاربر</label>
+                <div class="role-selector" id="roleSelector">
+                    <button type="button" class="role-option" data-role="admin">مدیر</button>
+                    <button type="button" class="role-option" data-role="student">دانش‌آموز</button>
+
+                    <button type="button" class="role-option" data-role="parent">اولیا</button>
+                </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 bg-brown-dark text-white rounded-xl font-medium hover:bg-brown-medium transition-all duration-300 flex items-center justify-center gap-2">
+
+                <span>ورود</span>
+                <i class="fa-solid fa-arrow-left-to-bracket text-xs"></i>
+            </button>
+        </form>
+    </div>
+</div>
+<script src="auth.js"></script>
+<script src="index.js"></script>
+</body>
+</html>
