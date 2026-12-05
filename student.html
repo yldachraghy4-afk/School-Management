@@ -1,0 +1,251 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>پنل دانش‌آموز | مدرسه هوشمند</title>
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background-color: #F5E6D3; color: #5A3825; }
+    .card-bg { background-color: #FFFAF3; }
+    .bg-cream { background-color: #F5E6D3; }
+    .bg-card { background-color: #FFFAF3; }
+    .bg-dark-brown { background-color: #5A3825; }
+    .bg-mocha { background-color: #C19A75; }
+    .bg-med-brown { background-color: #8B5E3C; }
+    .text-dark-brown { color: #5A3825; }
+    .text-mocha { color: #C19A75; }
+    .text-med-brown { color: #8B5E3C; }
+    .border-mocha { border-color: #C19A75; }
+    .border-dark-brown { border-color: #5A3825; }
+    .ring-mocha { --tw-ring-color: #C19A75; }
+    .hover-bg-med-brown:hover { background-color: #8B5E3C; }
+    .hover-bg-dark-brown:hover { background-color: #5A3825; }
+    .hover-text-white:hover { color: #FFFAF3; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F5E6D3; }
+    ::-webkit-scrollbar-thumb { background: #C19A75; border-radius: 8px; }
+    .text-brown-medium { color: #8B5E3C; }
+    .text-brown-dark { color: #5A3825; }
+
+    .hover\:text-brown-dark:hover { color: #5A3825; }
+    .bg-bg-main { background-color: #F5E6D3; }
+    .hover\:bg-bg-main:hover { background-color: #F5E6D3; }
+    
+    .info-card { background-color: #FFFAF3; border: 1px solid rgba(193, 154, 117, 0.25); border-radius: 1rem; padding: 1.25rem; transition: all 0.2s ease; }
+    .info-card:hover { border-color: rgba(193, 154, 117, 0.5); box-shadow: 0 4px 12px rgba(90, 56, 37, 0.08); }
+    .info-label { font-size: 0.75rem; color: #8B5E3C; font-weight: 500; margin-bottom: 0.25rem; }
+    .info-value { font-size: 1rem; font-weight: 700; color: #5A3825; }
+    .logout-btn { background-color: #5A3825; color: #FFFAF3; padding: 0.5rem 1rem; border-radius: 9999px; font-size: 0.8rem; font-weight: 600; cursor: pointer; border: none; transition: background-color 0.2s; display: inline-flex; align-items: center; gap: 0.4rem; }
+    .logout-btn:hover { background-color: #8B5E3C; }
+  </style>
+  
+
+  <script src="auth.js"></script>
+</head>
+<body class="bg-cream min-h-screen p-4 sm:p-6 md:p-8 flex items-start justify-center">
+
+  <main class="w-full max-w-6xl mx-auto space-y-6">
+
+    <header class="card-bg rounded-2xl shadow-lg border border-mocha/30 p-5 sm:p-6 md:p-8 transition-all">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="space-y-1">
+          <h1 class="text-xl sm:text-2xl md:text-3xl font-bold text-dark-brown flex items-center gap-2">
+            <span class="inline-block w-2 h-2 rounded-full bg-mocha"></span>
+
+            خوش آمدی، <span id="studentName">...</span>
+          </h1>
+          <p class="text-sm sm:text-base text-med-brown/80 font-medium" id="studentGradeInfo">...</p>
+        </div>
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+          <div class="flex items-center gap-3 text-sm bg-cream/70 rounded-full px-4 py-2 border border-mocha/20">
+            <span class="text-dark-brown font-semibold" id="todayDate">...</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-mocha"></span>
+            <span class="text-med-brown">نوبت صبح</span>
+          </div>
+          <button class="logout-btn" onclick="AuthDB.logout(); window.location.href='index.html';">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
+            خروج
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <section class="card-bg rounded-2xl shadow-md border border-mocha/20 p-5 md:p-6">
+      <h2 class="text-base sm:text-lg font-bold text-dark-brown flex items-center gap-2 mb-4">
+        <span class="w-1.5 h-5 bg-mocha rounded-full inline-block"></span>
+        اطلاعات من
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div class="info-card">
+          <div class="info-label">نام و نام خانوادگی</div>
+
+          <div class="info-value" id="infoFullName">—</div>
+        </div>
+        <div class="info-card">
+          <div class="info-label">کد ملی</div>
+          <div class="info-value" id="infoNationalId">—</div>
+        </div>
+        <div class="info-card">
+          <div class="info-label">پایه تحصیلی</div>
+          <div class="info-value" id="infoGrade">—</div>
+
+        </div>
+        <div class="info-card">
+          <div class="info-label">کلاس</div>
+          <div class="info-value" id="infoClass">—</div>
+        </div>
+        <div class="info-card">
+          <div class="info-label">آخرین معدل ثبت‌شده</div>
+          <div class="info-value" id="infoGPA">—</div>
+        </div>
+
+        <div class="info-card">
+          <div class="info-label">وضعیت حساب</div>
+          <div class="info-value" id="infoStatus">—</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+
+      <div class="card-bg rounded-2xl shadow-md border border-mocha/20 p-5 transition-all hover:shadow-xl hover:border-mocha/40">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-sm font-medium text-med-brown">معدل کل ترم</p>
+            <p class="text-3xl font-bold text-dark-brown mt-1" id="studentGPA">—</p>
+
+          </div>
+          <div class="bg-mocha/20 p-3 rounded-xl text-dark-brown">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+          </div>
+        </div>
+        <div class="mt-3 flex items-center gap-1 text-xs font-medium text-mocha"><span>▲ ۰.۵ نسبت به ماه قبل</span></div>
+
+      </div>
+
+      <div class="card-bg rounded-2xl shadow-md border border-mocha/20 p-5 transition-all hover:shadow-xl hover:border-mocha/40">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-sm font-medium text-med-brown">حضور در کلاس</p>
+            <p class="text-3xl font-bold text-dark-brown mt-1">۹۸٪</p>
+          </div>
+          <div class="bg-mocha/20 p-3 rounded-xl text-dark-brown">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          </div>
+        </div>
+        <div class="mt-3 flex items-center gap-1 text-xs font-medium text-med-brown"><span>۲ غیبت غیرموجه</span></div>
+      </div>
+
+      <div class="card-bg rounded-2xl shadow-md border border-mocha/20 p-5 transition-all hover:shadow-xl hover:border-mocha/40 sm:col-span-2 lg:col-span-1">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-sm font-medium text-med-brown">تکالیف در انتظار</p>
+            <p class="text-3xl font-bold text-dark-brown mt-1">۳</p>
+          </div>
+          <div class="bg-mocha/20 p-3 rounded-xl text-dark-brown">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
+          </div>
+        </div>
+        <div class="mt-3 flex items-center gap-1 text-xs font-medium text-mocha"><span>۱ مورد فوری</span></div>
+      </div>
+    </div>
+
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
+      <div class="card-bg rounded-2xl shadow-md border border-mocha/20 p-5 md:p-6 lg:col-span-2">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-base sm:text-lg font-bold text-dark-brown flex items-center gap-2">
+
+            <span class="w-1.5 h-5 bg-mocha rounded-full inline-block"></span>
+            برنامه امروز
+          </h2>
+          <span class="text-xs bg-mocha/20 text-dark-brown px-3 py-1 rounded-full font-medium">شنبه</span>
+        </div>
+        <div class="space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-cream/50 rounded-xl p-3 sm:p-4 border-r-4 border-mocha">
+            <div class="flex items-center gap-3"><span class="w-2 h-2 rounded-full bg-mocha"></span><span class="font-semibold text-dark-brown text-sm sm:text-base">ریاضی ۱</span></div>
+            <div class="flex items-center gap-4 mr-7 sm:mr-0"><span class="text-xs sm:text-sm text-med-brown bg-white/60 px-3 py-1 rounded-full">۸:۰۰ – ۹:۳۰</span><span class="text-xs text-mocha font-medium">کلاس ۱۰۲</span></div>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-cream/50 rounded-xl p-3 sm:p-4 border-r-4 border-med-brown">
+            <div class="flex items-center gap-3"><span class="w-2 h-2 rounded-full bg-med-brown"></span><span class="font-semibold text-dark-brown text-sm sm:text-base">فیزیک ۱</span></div>
+            <div class="flex items-center gap-4 mr-7 sm:mr-0"><span class="text-xs sm:text-sm text-med-brown bg-white/60 px-3 py-1 rounded-full">۹:۴۵ – ۱۱:۱۵</span><span class="text-xs text-mocha font-medium">آزمایشگاه</span></div>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-cream/50 rounded-xl p-3 sm:p-4 border-r-4 border-mocha/60">
+            <div class="flex items-center gap-3"><span class="w-2 h-2 rounded-full bg-mocha/60"></span><span class="font-semibold text-dark-brown text-sm sm:text-base">ادبیات فارسی</span></div>
+            <div class="flex items-center gap-4 mr-7 sm:mr-0"><span class="text-xs sm:text-sm text-med-brown bg-white/60 px-3 py-1 rounded-full">۱۱:۳۰ – ۱۳:۰۰</span><span class="text-xs text-mocha font-medium">کلاس ۲۰۳</span></div>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="card-bg rounded-2xl shadow-md border border-mocha/20 p-5 md:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-base sm:text-lg font-bold text-dark-brown flex items-center gap-2"><span class="w-1.5 h-5 bg-mocha rounded-full inline-block"></span>اعلان‌ها</h2>
+          <span class="text-xs bg-mocha/20 text-dark-brown px-3 py-1 rounded-full font-medium">۳ جدید</span>
+        </div>
+        <div class="space-y-4">
+          <div class="flex gap-3 items-start border-b border-mocha/10 pb-3">
+            <div class="w-1.5 h-1.5 rounded-full bg-mocha mt-2 flex-shrink-0"></div>
+            <div><p class="text-sm font-semibold text-dark-brown">آزمون میان‌ترم ریاضی</p><p class="text-xs text-med-brown/80 mt-1">دوشنبه ۱۷ آذر – فصل ۱ تا ۳</p></div>
+          </div>
+          <div class="flex gap-3 items-start border-b border-mocha/10 pb-3">
+            <div class="w-1.5 h-1.5 rounded-full bg-med-brown mt-2 flex-shrink-0"></div>
+            <div><p class="text-sm font-semibold text-dark-brown">کارگاه رباتیک</p><p class="text-xs text-med-brown/80 mt-1">ثبت‌نام تا ۲۰ آذر – ظرفیت محدود</p></div>
+          </div>
+          <div class="flex gap-3 items-start">
+            <div class="w-1.5 h-1.5 rounded-full bg-mocha/60 mt-2 flex-shrink-0"></div>
+
+            <div><p class="text-sm font-semibold text-dark-brown">تکلیف ادبیات</p><p class="text-xs text-med-brown/80 mt-1">تحویل تا چهارشنبه ۲۰ آذر</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="text-center text-xs text-med-brown/50 border-t border-mocha/20 pt-4">
+      مدرسه هوشمند – پنل دانش‌آموز
+    </footer>
+
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+       const session = AuthDB.getSession();
+            if (!session || !session.userId) {
+                AuthDB.logout();
+                window.location.replace('index.html');
+                return;
+            }
+
+
+      const user = AuthDB.getCurrentUser();
+      if (!user) {
+        window.location.replace('index.html');
+        return;
+      }
+
+      const dateEl = document.getElementById('todayDate');
+      if(dateEl) {
+
+          dateEl.textContent = new Intl.DateTimeFormat('fa-IR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(new Date());
+      }
+
+      const fullName = user.firstName + ' ' + user.lastName;
+      
+
+      document.getElementById('studentName').textContent = fullName;
+      document.getElementById('studentGradeInfo').textContent = `${user.grade || 'دهم'} – کلاس ${user.className || '۱۰۲'} | مدرسه هوشمند`;
+      document.getElementById('infoFullName').textContent = fullName;
+      document.getElementById('infoNationalId').textContent = user.nationalCode || 'ثبت نشده';
+      document.getElementById('infoGrade').textContent = user.grade || 'دهم';
+      document.getElementById('infoClass').textContent = user.className || '۱۰۲';
+      document.getElementById('infoGPA').textContent = user.gpa || '۱۸.۵'; 
+      document.getElementById('infoStatus').textContent = 'فعال ✓';
+
+      document.getElementById('studentGPA').textContent = user.gpa || '۱۸.۵';
+    });
+  </script>
+</body>
+</html>
